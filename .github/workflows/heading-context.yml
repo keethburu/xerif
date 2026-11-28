@@ -70,7 +70,7 @@ jobs:
           assert 'AssertionError: chapter language selection' in log, log
           for route in ('standard', 'customer'):
               assert f"{route}/english-latvian-untagged/C1Body: expected ['ngerman'], actual ['english']" in log, log
-              for control in ('english-untagged', 'english-root', 'english-french-untagged', 'english-last', 'latvian-first', 'latvian-english', 'english-root-mask', 'same-mapped'):
+              for control in ('english-untagged', 'english-root', 'english-french-untagged', 'english-last', 'latvian-first', 'latvian-english', 'english-root-mask', 'same-mapped', 'nested-section-latvian', 'nested-chapter-blank', 'nested-appendix-latvian', 'nested-transcription-latvian', 'nested-transcription-blank'):
                   assert f'PASS {route}/{control}\n' in log, log
           PY
       - name: Run heading regression

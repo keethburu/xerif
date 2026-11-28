@@ -878,10 +878,10 @@
     <xsl:next-match>
       <xsl:with-param name="suppress-select-lang" as="xs:boolean" select="$suppress-select-lang"/>
     </xsl:next-match>
-    <!-- An unmapped sibling cannot select a new Babel language. Restore the
-         root just as for an untagged sibling, rather than leaking this scope. -->
-    <xsl:if test="(following-sibling::*[1][not(xml2tex:lang-to-babel-lang(@xml:lang)[normalize-space()])
-                                        or @xml:lang eq /*/@xml:lang]
+    <xsl:if test="(following-sibling::*[1][not(@xml:lang) or @xml:lang eq /*/@xml:lang]
+                   or
+                   (self::dbk:chapter[parent::*[parent::document-node()]]
+                    and following-sibling::*[1][not(xml2tex:lang-to-babel-lang(@xml:lang)[normalize-space()])])
                    or
                    not(following-sibling::*))
                    and not($suppress-select-lang)">

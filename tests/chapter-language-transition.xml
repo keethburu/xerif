@@ -551,4 +551,207 @@
     <expect marker="C2Body" language="ngerman"/>
     <expect marker="AfterCase" language="ngerman"/>
   </case>
+  <case name="nested-section-latvian">
+    <hub xmlns="http://docbook.org/ns/docbook" xml:lang="de">
+      <chapter xml:lang="en">
+        <info>
+          <title>OuterTitle<br/></title>
+          <subtitle>OuterSubtitle</subtitle>
+        </info>
+        <para>BeforeNested</para>
+        <section xml:lang="en-US">
+          <info>
+            <title>N0Title<br/></title>
+            <subtitle>N0Subtitle</subtitle>
+          </info>
+          <para>N0Body</para>
+        </section>
+        <section xml:lang="lv">
+          <info>
+            <title>N1Title<br/></title>
+            <subtitle>N1Subtitle</subtitle>
+          </info>
+          <para>N1Body</para>
+        </section>
+        <para>FollowingNested</para>
+      </chapter>
+      <chapter>
+        <info>
+          <title>FollowingTitle<br/></title>
+          <subtitle>FollowingSubtitle</subtitle>
+        </info>
+        <para>FollowingBody</para>
+      </chapter>
+    </hub>
+    <expect marker="OuterTitle" language="english" standard="3" customer="3"/>
+    <expect marker="OuterSubtitle" language="english" standard="2" customer="3"/>
+    <expect marker="BeforeNested" language="english"/>
+    <expect marker="N0Title" language="english" standard="3" customer="3"/>
+    <expect marker="N0Subtitle" language="english" standard="2" customer="3"/>
+    <expect marker="N0Body" language="english"/>
+    <expect marker="N1Title" language="english" standard="3" customer="3"/>
+    <expect marker="N1Subtitle" language="english" standard="2" customer="3"/>
+    <expect marker="N1Body" language="english"/>
+    <expect marker="FollowingNested" language="english"/>
+    <expect marker="FollowingTitle" language="ngerman" standard="3" customer="3"/>
+    <expect marker="FollowingSubtitle" language="ngerman" standard="2" customer="3"/>
+    <expect marker="FollowingBody" language="ngerman"/>
+    <expect marker="AfterCase" language="ngerman"/>
+  </case>
+  <case name="nested-chapter-blank">
+    <hub xmlns="http://docbook.org/ns/docbook" xml:lang="de">
+      <chapter xml:lang="en">
+        <info>
+          <title>OuterTitle<br/></title>
+          <subtitle>OuterSubtitle</subtitle>
+        </info>
+        <para>BeforeNested</para>
+        <chapter xml:lang="en-US">
+          <info>
+            <title>N0Title<br/></title>
+            <subtitle>N0Subtitle</subtitle>
+          </info>
+          <para>N0Body</para>
+        </chapter>
+        <chapter xml:lang="">
+          <info>
+            <title>N1Title<br/></title>
+            <subtitle>N1Subtitle</subtitle>
+          </info>
+          <para>N1Body</para>
+        </chapter>
+        <para>FollowingNested</para>
+      </chapter>
+      <chapter>
+        <info>
+          <title>FollowingTitle<br/></title>
+          <subtitle>FollowingSubtitle</subtitle>
+        </info>
+        <para>FollowingBody</para>
+      </chapter>
+    </hub>
+    <expect marker="OuterTitle" language="english" standard="3" customer="3"/>
+    <expect marker="OuterSubtitle" language="english" standard="2" customer="3"/>
+    <expect marker="BeforeNested" language="english"/>
+    <expect marker="N0Title" language="english" standard="3" customer="3"/>
+    <expect marker="N0Subtitle" language="english" standard="2" customer="3"/>
+    <expect marker="N0Body" language="english"/>
+    <expect marker="N1Title" language="english" standard="3" customer="3"/>
+    <expect marker="N1Subtitle" language="english" standard="2" customer="3"/>
+    <expect marker="N1Body" language="english"/>
+    <expect marker="FollowingNested" language="english"/>
+    <expect marker="FollowingTitle" language="ngerman" standard="3" customer="3"/>
+    <expect marker="FollowingSubtitle" language="ngerman" standard="2" customer="3"/>
+    <expect marker="FollowingBody" language="ngerman"/>
+    <expect marker="AfterCase" language="ngerman"/>
+  </case>
+  <case name="nested-appendix-latvian">
+    <hub xmlns="http://docbook.org/ns/docbook" xml:lang="de">
+      <chapter xml:lang="en">
+        <info>
+          <title>OuterTitle<br/></title>
+          <subtitle>OuterSubtitle</subtitle>
+        </info>
+        <para>BeforeNested</para>
+        <appendix xml:lang="en-US">
+          <info>
+            <title>N0Title<br/></title>
+            <subtitle>N0Subtitle</subtitle>
+          </info>
+          <para>N0Body</para>
+        </appendix>
+        <appendix xml:lang="lv">
+          <info>
+            <title>N1Title<br/></title>
+            <subtitle>N1Subtitle</subtitle>
+          </info>
+          <para>N1Body</para>
+        </appendix>
+        <para>FollowingNested</para>
+      </chapter>
+      <chapter>
+        <info>
+          <title>FollowingTitle<br/></title>
+          <subtitle>FollowingSubtitle</subtitle>
+        </info>
+        <para>FollowingBody</para>
+      </chapter>
+    </hub>
+    <expect marker="OuterTitle" language="english" standard="3" customer="3"/>
+    <expect marker="OuterSubtitle" language="english" standard="2" customer="3"/>
+    <expect marker="BeforeNested" language="english"/>
+    <expect marker="N0Title" language="english" standard="3" customer="3"/>
+    <expect marker="N0Subtitle" language="english" standard="2" customer="3"/>
+    <expect marker="N0Body" language="english"/>
+    <expect marker="N1Title" language="english" standard="3" customer="3"/>
+    <expect marker="N1Subtitle" language="english" standard="2" customer="3"/>
+    <expect marker="N1Body" language="english"/>
+    <expect marker="FollowingNested" language="english"/>
+    <expect marker="FollowingTitle" language="ngerman" standard="3" customer="3"/>
+    <expect marker="FollowingSubtitle" language="ngerman" standard="2" customer="3"/>
+    <expect marker="FollowingBody" language="ngerman"/>
+    <expect marker="AfterCase" language="ngerman"/>
+  </case>
+  <case name="nested-transcription-latvian">
+    <hub xmlns="http://docbook.org/ns/docbook" xml:lang="de">
+      <chapter xml:lang="en">
+        <info>
+          <title>OuterTitle<br/></title>
+          <subtitle>OuterSubtitle</subtitle>
+        </info>
+        <para>BeforeNested</para>
+        <div role="transcription">
+          <para><phrase xml:lang="en-US">N0Body</phrase> <phrase xml:lang="lv">N1Body</phrase> <phrase>FollowingNested</phrase></para>
+        </div>
+      </chapter>
+      <chapter>
+        <info>
+          <title>FollowingTitle<br/></title>
+          <subtitle>FollowingSubtitle</subtitle>
+        </info>
+        <para>FollowingBody</para>
+      </chapter>
+    </hub>
+    <expect marker="OuterTitle" language="english" standard="3" customer="3"/>
+    <expect marker="OuterSubtitle" language="english" standard="2" customer="3"/>
+    <expect marker="BeforeNested" language="english"/>
+    <expect marker="N0Body" language="english"/>
+    <expect marker="N1Body" language="english"/>
+    <expect marker="FollowingNested" language="english"/>
+    <expect marker="FollowingTitle" language="ngerman" standard="3" customer="3"/>
+    <expect marker="FollowingSubtitle" language="ngerman" standard="2" customer="3"/>
+    <expect marker="FollowingBody" language="ngerman"/>
+    <expect marker="AfterCase" language="ngerman"/>
+  </case>
+  <case name="nested-transcription-blank">
+    <hub xmlns="http://docbook.org/ns/docbook" xml:lang="de">
+      <chapter xml:lang="en">
+        <info>
+          <title>OuterTitle<br/></title>
+          <subtitle>OuterSubtitle</subtitle>
+        </info>
+        <para>BeforeNested</para>
+        <div role="transcription">
+          <para><phrase xml:lang="en-US">N0Body</phrase> <phrase xml:lang="">N1Body</phrase> <phrase>FollowingNested</phrase></para>
+        </div>
+      </chapter>
+      <chapter>
+        <info>
+          <title>FollowingTitle<br/></title>
+          <subtitle>FollowingSubtitle</subtitle>
+        </info>
+        <para>FollowingBody</para>
+      </chapter>
+    </hub>
+    <expect marker="OuterTitle" language="english" standard="3" customer="3"/>
+    <expect marker="OuterSubtitle" language="english" standard="2" customer="3"/>
+    <expect marker="BeforeNested" language="english"/>
+    <expect marker="N0Body" language="english"/>
+    <expect marker="N1Body" language="english"/>
+    <expect marker="FollowingNested" language="english"/>
+    <expect marker="FollowingTitle" language="ngerman" standard="3" customer="3"/>
+    <expect marker="FollowingSubtitle" language="ngerman" standard="2" customer="3"/>
+    <expect marker="FollowingBody" language="ngerman"/>
+    <expect marker="AfterCase" language="ngerman"/>
+  </case>
 </cases>

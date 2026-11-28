@@ -106,11 +106,17 @@ body assertion while the disconfirming mapped/untagged/root/last controls pass.
 This CI cross-check is separate from the native HE proof.
 
 Hand-authored expected languages check every emitted title/subtitle occurrence
-and adjacent body marker, plus restoration after the final chapter. The 15 cases
+and adjacent body marker, plus restoration after the final chapter. The cases
 cover English-to-Latvian-to-untagged, mapped French switches, explicit root and
 absent chapter languages, a blank language, consecutive unmapped chapters,
 reordered controls, an English-root mask, a French root, repeated mapped
-chapters, and mapped heading/inline overrides after an unmapped chapter. Both
+chapters, and mapped heading/inline overrides after an unmapped chapter.
+Nested sections, chapters, appendices and transcription phrases check that an
+`en-US` selection inside an English chapter stays English before a Latvian or
+blank-language sibling, including unwrapped headings and following content.
+The following untagged chapter must still return to German. These expectations
+preserve the nested handler's established behavior while limiting the additional
+unmapped-sibling root fallback to top-level chapters. Both
 TOC routes run; the standard route uses its existing body-subtitle fallback.
 The language-scope interpreter checks the generated TeX interface only. It
 cannot establish actual shipped glyph language IDs, delayed running-head/TOC
