@@ -3130,32 +3130,6 @@
       <param regex-group="1"/>
     </rule>
   </regex>
-
-  <xsl:template match="text()[normalize-space()][matches(., $regex-regex)]" mode="xml2tex" priority="1">
-    <xsl:param name="toc-phrase-language" as="xs:string?" tunnel="yes"/>
-    <xsl:choose>
-      <xsl:when test="$toc-phrase-language">
-        <xsl:variable name="simplemath" select="if (matches(., $xml2tex:simpleeq-regex))
-                                               then string-join(xml2tex:convert-simplemath(.), '') else ."/>
-        <xsl:variable name="regexes" select="xml2tex:filter-regex-document(.., $regex-map)
-                                            [not(xml2tex:rule[starts-with(@name, 'foreignlanguage{')])]"/>
-        <xsl:variable name="converted" select="if (matches($simplemath, $regex-regex))
-                                              then string-join(xml2tex:apply-regexes($simplemath, $regexes), '')
-                                              else normalize-unicode($simplemath)"/>
-        <xsl:variable name="tex" select="if (matches($converted, $texregex))
-                                        then string-join(xml2tex:utf2tex(.., $converted, $charmap, (), $texregex), '')
-                                        else $converted"/>
-        <xsl:value-of select="if ($decompose-diacritics
-                                  and (matches(normalize-unicode($tex, 'NFD'), $xml2tex:diacritical-marks-regex)
-                                       or matches(normalize-unicode($tex, 'NFKD'), $xml2tex:fraction-regex)))
-                              then string-join(xml2tex:convert-diacrits($tex, $texregex, $xml2tex:diacrits, $charmap), '')
-                              else $tex"/>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:next-match/>
-      </xsl:otherwise>
-    </xsl:choose>
-  </xsl:template>
   
   <!-- unichar for font change in sans-serif non-latin text #7115 -->
  
