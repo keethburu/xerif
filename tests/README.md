@@ -117,10 +117,54 @@ original main mapping at `d001ddcbef646f419ae978c50de4741af90052fa` and requires
 its rejection specifically at the unsupported document constructor.
 
 The five-minute heading CI job runs this schema check, all 22 heading cases
-and the shared-copy probe, and the installed-baseline output negative control.
+and the shared-copy probe, the styled heading language regression, and the
+installed/pre-fix baseline output negative controls.
 It uses pinned actions, Python and wheel hashes with read-only permissions.
 These checks complement the existing XML syntax CI; they do not run the full
 XML2TeX generator or establish a whole-corpus or PDF pass.
+
+## Inline heading language
+
+Run the bounded styled-language regression with the same pinned dependencies
+and inherited mapping as the heading suite:
+
+```sh
+python3 -B tests/heading-inline-language.py --docx2tex-conf /absolute/path/to/docx2tex/conf/conf.xml
+```
+
+It executes the actual body and running title/subtitle parameter selectors,
+both TOC selectors, phrase-language handlers, inherited bold/italic wrappers,
+the shared `xml2tex:link-context` external-link handler, internal link
+grouping, and styled super/subscript handlers. Independent expected output
+requires explicit inline language overrides inside mapped English headings
+(`en`, `en-US`), unmapped headings (`lv`, falling back to surrounding language
+without emitting `\protect\foreignlanguage{}{}`), and untagged headings
+inheriting their language from `<hub>` or `<chapter>`, across body, running
+heads, and both standard and customer TOCs. Unmapped inline phrases do not add
+a language scope, and same-language phrases avoid redundant wrappers. Short
+ASCII labels use identity stand-ins for tactical link breaking and `utf2tex`;
+language lookup is bounded to English, German, and French. This is a
+mapping-level test, not a full generator or PDF proof. CI runs it and requires
+the pinned pre-fix `a62bf51c` `main` mapping to fail on unmapped heading
+language, styled link/script body/TOC labels, and inherited-heading TOC
+phrases.
+
+The same check executes inherited paragraph language selection inside title and
+subtitle notes, including notes nested in a German phrase and notes inside
+styled external links (which jump back to original source nodes via
+`xml2tex:link-context` so body headings retain `\protect\footnote` and notes
+stay omitted from running heads and TOCs). Literal URL and email labels pass
+through the actual heading-label marking template and both `ulink` and `link`
+handlers, preserving native TOC literal-link rendering while releasing
+enclosing-phrase suppression when needed.
+
+`toc-inline-language.py` renders the synthetic `toc-inline-language.xml`
+through the pinned Scripello Calabash 3 / LuaLaTeX renderer image. It verifies
+explicit German and inherited-heading English inline phrases, styled external
+and internal link labels, and styled super/subscripts across body, running
+heads, and both TOC routes, while comparing literal URL/mailto labels against
+the compatibility base mapping installed in that image. Set
+`SCRIPPELLO_HEAVY_LOCK` to the shared Scripello rendering lock before running.
 
 ## Styled link context regression
 

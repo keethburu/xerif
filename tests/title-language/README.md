@@ -48,7 +48,7 @@ The implementation ports upstream
 [aa1374823adb419333e41d72e8a833b918af4387](https://github.com/transpect/xerif/commit/aa1374823adb419333e41d72e8a833b918af4387)
 (2024-11-06). The fork also constructs filtered `tpRunTitle`/`tpRunSubtitle`
 separately, so they need the same wrapper. Opening/closing wrappers are empty
-without an own heading language. The closing brace is held in an XSL variable:
+without a mapped own heading language. The closing brace is held in an XSL variable:
 inside XSL conditionals, the schema validates rule attributes as literal-result
 attribute value templates, where a bare closing brace would be invalid.
 
