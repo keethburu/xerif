@@ -94,10 +94,24 @@ Arabic, Hebrew, Chinese, Japanese, and Korean.
 
 In Hub XML, a chapter title or subtitle with its own `xml:lang` uses the
 corresponding Babel language in the body and when reused in running heads and
-the table of contents. Headings without their own `xml:lang` retain the existing
-language inheritance.
-See the [language regression](tests/title-language/README.md) for verification
-details.
+the table of contents. If the converter has no mapping for the language code,
+the heading uses the surrounding language. Headings without their own `xml:lang`
+retain the existing language inheritance.
+
+In body headings, running headings, and both standard and customer
+table-of-contents entries (for headings with an explicit `xml:lang` as well as
+headings inheriting their language), a nonblank inline `phrase` with its own
+mapped `xml:lang` retains that language when it differs from the active
+enclosing language. This also applies inside styled superscripts, subscripts,
+and distinct external or internal link labels.
+Literal URL and email labels keep their native rendering and language handling;
+inside a language-tagged phrase, their explicit nested language overrides remain
+active. Footnote paragraphs honor their own `xml:lang` and nested phrase
+overrides, including in link labels. Notes are omitted from running heads and
+TOCs.
+See the [language regression](tests/title-language/README.md) and
+[inline heading language checks](tests/README.md#inline-heading-language) for
+verification details.
 
 ### Multiple input and output formats
 

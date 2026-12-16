@@ -39,8 +39,10 @@ jobs:
         run: |
           curl --fail --location --retry 2 --max-time 30 https://raw.githubusercontent.com/transpect/docx2tex/6e1ffe7d259888f47ab3f311edc24b2e4c69147b/conf/conf.xml -o "$RUNNER_TEMP/docx2tex-conf.xml"
           curl --fail --location --retry 2 --max-time 30 https://raw.githubusercontent.com/keethburu/xerif/1b66ab8984fc3a1e9eee942912d3cf040fbad515/xml2tex/latex.conf.xml -o "$RUNNER_TEMP/heading-baseline.xml"
+          curl --fail --location --retry 2 --max-time 30 https://raw.githubusercontent.com/keethburu/xerif/a62bf51cfa7890740c5ed429d0ed5072b33dac45/xml2tex/latex.conf.xml -o "$RUNNER_TEMP/title-language-baseline.xml"
           printf '%s  %s\n' dee9e30f77fd71e473494cf3958b14f2e2d6f652bbc76e3384e7d74738f7c1e9 "$RUNNER_TEMP/docx2tex-conf.xml" | sha256sum --check -
           printf '%s  %s\n' 283e0f2a6ba4be592f8c531b19860f0575d884cd4c40cbf097b1ba6f9275f947 "$RUNNER_TEMP/heading-baseline.xml" | sha256sum --check -
+          printf '%s  %s\n' 9bbace74b083634c04fb0e1977ccc82451696c993f7ceedfc8dd4b419a21dcf3 "$RUNNER_TEMP/title-language-baseline.xml" | sha256sum --check -
       - name: Validate mapping with installed XML2TeX schema
         shell: bash
         run: |
@@ -50,6 +52,30 @@ jobs:
           python -B tests/heading-config-schema.py --schema "$RUNNER_TEMP/xml2tex.rng" --baseline-config "$RUNNER_TEMP/heading-main-baseline.xml"
       - name: Run heading regression
         run: python -B tests/heading-style-context.py --docx2tex-conf "$RUNNER_TEMP/docx2tex-conf.xml"
+      - name: Run styled heading language regression
+        run: python -B tests/heading-inline-language.py --docx2tex-conf "$RUNNER_TEMP/docx2tex-conf.xml"
+      - name: Require pre-fix main baseline to fail heading language assertions
+        shell: bash
+        run: |
+          if python -B tests/heading-inline-language.py --docx2tex-conf "$RUNNER_TEMP/docx2tex-conf.xml" --config "$RUNNER_TEMP/title-language-baseline.xml" > "$RUNNER_TEMP/inline-negative.log" 2>&1; then
+            cat "$RUNNER_TEMP/inline-negative.log"
+            echo 'Pre-fix main baseline unexpectedly passed the heading language regression.' >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/inline-negative.log"
+          python - "$RUNNER_TEMP/inline-negative.log" <<'PY'
+          from pathlib import Path
+          import sys
+          log = Path(sys.argv[1]).read_text()
+          for required in (
+              'body-title/en\nexpected:',
+              'body-title/lv\nexpected:',
+              'customer-toc-title/en\nexpected:',
+              'customer-toc-title/inherited-hub\nexpected:',
+              'standard-toc/inherited-hub\nexpected:',
+          ):
+              assert required in log, (required, log)
+          PY
       - name: Require installed-baseline negative control to fail its output assertions
         shell: bash
         run: |
