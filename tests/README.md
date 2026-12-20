@@ -117,8 +117,8 @@ original main mapping at `d001ddcbef646f419ae978c50de4741af90052fa` and requires
 its rejection specifically at the unsupported document constructor.
 
 The five-minute heading CI job runs this schema check, all 22 heading cases
-and the shared-copy probe, the styled heading language regression, and the
-installed/pre-fix baseline output negative controls.
+and the shared-copy probe, the styled heading and chapter transition language
+regressions, and the installed/pre-fix baseline output negative controls.
 It uses pinned actions, Python and wheel hashes with read-only permissions.
 These checks complement the existing XML syntax CI; they do not run the full
 XML2TeX generator or establish a whole-corpus or PDF pass.
@@ -165,6 +165,36 @@ and internal link labels, and styled super/subscripts across body, running
 heads, and both TOC routes, while comparing literal URL/mailto labels against
 the compatibility base mapping installed in that image. Set
 `SCRIPPELLO_HEAVY_LOCK` to the shared Scripello rendering lock before running.
+
+## Chapter language transitions
+
+Run the focused regression with `lxml==5.2.1`, `saxonche==12.9.0`, the pinned
+inherited mapping described above, and `xsl/functions.xsl` from the same
+[XML2TeX revision as the schema check](https://github.com/transpect/xml2tex/tree/9d50c5185ed811cd3e9f2b946a5b720fd750b46a).
+The runner checksums both XML inputs and makes no network requests:
+
+```sh
+python3 -B tests/chapter-language-transition.py \
+  --docx2tex-conf /absolute/path/to/docx2tex/conf/conf.xml \
+  --xml2tex-functions /absolute/path/to/xml2tex/xsl/functions.xsl \
+  --output /absolute/path/to/scratch
+```
+
+The 20 synthetic CC0-1.0 Hub cases run through both standard and customer TOC
+handlers. They check the German root reset after English before an explicit
+unmapped Latvian chapter and the following untagged chapter. Controls cover
+blank, mapped, root-language, untagged and last chapters, other root languages,
+nested chapters/sections/appendices and transcription phrases. The checks also
+cover mapped heading and inline overrides in title, subtitle, running-head
+and route-specific TOC arguments.
+
+This test lowers a small command/parameter subset to run the real chapter and
+heading templates and pinned Babel lookup; it checks language scopes in their
+TeX output, not the full Calabash 3 conversion or printed PDF. The heading CI
+job requires the same test to reject the checksum-pinned pre-fix main mapping
+(`c1ce517e`) on the Latvian and untagged body assertions in both routes while
+passing the unaffected controls. Use `--config /absolute/path/to/latex.conf.xml`
+with separate scratch output to reproduce that negative control.
 
 ## Styled link context regression
 
