@@ -43,6 +43,36 @@ jobs:
           printf '%s  %s\n' dee9e30f77fd71e473494cf3958b14f2e2d6f652bbc76e3384e7d74738f7c1e9 "$RUNNER_TEMP/docx2tex-conf.xml" | sha256sum --check -
           printf '%s  %s\n' 283e0f2a6ba4be592f8c531b19860f0575d884cd4c40cbf097b1ba6f9275f947 "$RUNNER_TEMP/heading-baseline.xml" | sha256sum --check -
           printf '%s  %s\n' 9bbace74b083634c04fb0e1977ccc82451696c993f7ceedfc8dd4b419a21dcf3 "$RUNNER_TEMP/title-language-baseline.xml" | sha256sum --check -
+      - name: Run chapter language transition regression
+        shell: bash
+        run: |
+          curl --fail --location --retry 2 --max-time 30 https://raw.githubusercontent.com/transpect/xml2tex/9d50c5185ed811cd3e9f2b946a5b720fd750b46a/xsl/functions.xsl -o "$RUNNER_TEMP/xml2tex-functions.xsl"
+          curl --fail --location --retry 2 --max-time 30 https://raw.githubusercontent.com/keethburu/xerif/c1ce517e5b762d134821f914338a985cf2fdc905/xml2tex/latex.conf.xml -o "$RUNNER_TEMP/chapter-baseline.xml"
+          printf '%s  %s\n' 7629d56ce005445c751f99425cf360f6edcbabfc71852e064cb8ea007a39cc3f "$RUNNER_TEMP/chapter-baseline.xml" | sha256sum --check -
+          args=(--docx2tex-conf "$RUNNER_TEMP/docx2tex-conf.xml" --xml2tex-functions "$RUNNER_TEMP/xml2tex-functions.xsl")
+          python -B tests/chapter-language-transition.py "${args[@]}" --output "$RUNNER_TEMP/chapter-after"
+          if python -B tests/chapter-language-transition.py "${args[@]}" --config "$RUNNER_TEMP/chapter-baseline.xml" --output "$RUNNER_TEMP/chapter-before" > "$RUNNER_TEMP/chapter-negative.log" 2>&1; then
+            cat "$RUNNER_TEMP/chapter-negative.log"
+            echo 'Pre-fix main baseline unexpectedly passed the chapter language regression.' >&2
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/chapter-negative.log"
+          python - "$RUNNER_TEMP/chapter-negative.log" <<'PY'
+          from pathlib import Path
+          import sys
+          log = Path(sys.argv[1]).read_text()
+          assert 'AssertionError: chapter language selection' in log, log
+          for route in ('standard', 'customer'):
+              for marker in ('C1Body', 'C2Body'):
+                  assert f"{route}/english-latvian-untagged/{marker}: expected ['ngerman'], actual ['english']" in log, log
+              for control in (
+                  'english-untagged', 'english-root', 'english-french-untagged', 'english-last',
+                  'latvian-first', 'latvian-english', 'english-root-mask', 'same-mapped',
+                  'nested-section-latvian', 'nested-chapter-blank', 'nested-appendix-latvian',
+                  'nested-transcription-latvian', 'nested-transcription-blank',
+              ):
+                  assert f'PASS {route}/{control}\n' in log, log
+          PY
       - name: Validate mapping with installed XML2TeX schema
         shell: bash
         run: |

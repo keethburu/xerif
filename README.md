@@ -98,6 +98,14 @@ the table of contents. If the converter has no mapping for the language code,
 the heading uses the surrounding language. Headings without their own `xml:lang`
 retain the existing language inheritance.
 
+After a chapter directly under the book or Hub root selects a mapped language,
+Xerif restores the root language before an explicitly unmapped or blank next
+chapter, as it does before an untagged one. For example, an English chapter in
+a German book does not leave a following `xml:lang="lv"` chapter in English.
+This does not add Latvian support or change the language rules for nested
+chapters, sections, appendices, or phrases. See the
+[chapter transition regression](tests/README.md#chapter-language-transitions).
+
 In body headings, running headings, and both standard and customer
 table-of-contents entries (for headings with an explicit `xml:lang` as well as
 headings inheriting their language), a nonblank inline `phrase` with its own
