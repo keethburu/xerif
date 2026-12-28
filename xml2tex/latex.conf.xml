@@ -47,6 +47,15 @@
   <xsl:param name="notes-per-chapter" as="xs:string?" select="'no'"/>
   <xsl:param name="notes-per-chapter-notoc" as="xs:string?"/>
   <xsl:param name="endnotes-with-chapter" as="xs:string?"/>
+  <xsl:param name="per-note-kind" as="xs:string?" select="'no'"/>
+  <xsl:param name="footnotes-per-chapter" as="xs:string?" select="''"/>
+  <xsl:param name="endnotes-per-chapter" as="xs:string?" select="''"/>
+  <xsl:param name="endnote-placement" as="xs:string?" select="'docEnd'"/>
+  <xsl:param name="endnotes-heading" as="xs:string?" select="''"/>
+  <xsl:param name="footnote-num-fmt" as="xs:string?" select="''"/>
+  <xsl:param name="endnote-num-fmt" as="xs:string?" select="''"/>
+  <xsl:param name="footnote-num-start" as="xs:string?" select="''"/>
+  <xsl:param name="endnote-num-start" as="xs:string?" select="''"/>
   <xsl:param name="running-header" as="xs:string?"/>
   
   <!-- other params -->
@@ -260,7 +269,54 @@
                                  ']{',
                                  $clientname,
                                  '}&#xa;')"/>
+    <xsl:call-template name="note-preamble-settings"/>
   </xsl:variable>
+
+  <xsl:function name="xml2tex:note-counter-format" as="xs:string?">
+    <xsl:param name="format" as="xs:string?"/>
+    <xsl:param name="counter" as="xs:string"/>
+    <xsl:choose>
+      <xsl:when test="$format eq 'decimal'"><xsl:sequence select="concat('\arabic{', $counter, '}')"/></xsl:when>
+      <xsl:when test="$format eq 'lowerRoman'"><xsl:sequence select="concat('\roman{', $counter, '}')"/></xsl:when>
+      <xsl:when test="$format eq 'upperRoman'"><xsl:sequence select="concat('\Roman{', $counter, '}')"/></xsl:when>
+      <xsl:when test="$format eq 'lowerLetter'"><xsl:sequence select="concat('\xmltotexNoteAlph{\value{', $counter, '}}')"/></xsl:when>
+      <xsl:when test="$format eq 'upperLetter'"><xsl:sequence select="concat('\xmltotexNoteALPHA{\value{', $counter, '}}')"/></xsl:when>
+      <xsl:when test="$format eq 'chicago'"><xsl:sequence select="concat('\xmltotexNoteChicago{\value{', $counter, '}}')"/></xsl:when>
+      <xsl:otherwise><xsl:sequence select="()"/></xsl:otherwise>
+    </xsl:choose>
+  </xsl:function>
+
+  <xsl:template name="note-preamble-settings">
+    <xsl:if test="$per-note-kind eq 'yes'">
+      <xsl:variable name="fn-fmt" as="xs:string?" select="xml2tex:note-counter-format($footnote-num-fmt, 'footnote')"/>
+      <xsl:variable name="en-fmt" as="xs:string?" select="xml2tex:note-counter-format($endnote-num-fmt, 'endnote')"/>
+      <xsl:if test="($footnote-num-fmt, $endnote-num-fmt) = ('lowerLetter', 'upperLetter', 'chicago')">
+        <xsl:text>\makeatletter&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotex@noterep}[2]{\ifnum#1&gt;0 #2\expandafter\xmltotex@noterep@next\else\expandafter\@gobbletwo\fi{#1}{#2}}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotex@noterep@next}[2]{\expandafter\xmltotex@noterep\expandafter{\the\numexpr#1-1\relax}{#2}}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotex@notealph@go}[1]{\expandafter\xmltotex@noterep\expandafter{\the\numexpr((2*(#1)-27)/52)+1\relax}{\@alph{\numexpr(#1)-((2*(#1)-27)/52)*26\relax}}}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotex@noteAlph@go}[1]{\expandafter\xmltotex@noterep\expandafter{\the\numexpr((2*(#1)-27)/52)+1\relax}{\@Alph{\numexpr(#1)-((2*(#1)-27)/52)*26\relax}}}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotex@notechicagosym}[1]{\ifcase#1\or*\or\textdagger\or\textdaggerdbl\or\textsection\fi}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotex@notechicago@go}[1]{\expandafter\xmltotex@noterep\expandafter{\the\numexpr((2*(#1)-5)/8)+1\relax}{\xmltotex@notechicagosym{\numexpr(#1)-((2*(#1)-5)/8)*4\relax}}}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotexNoteAlph}[1]{\ifnum#1&gt;0 \expandafter\xmltotex@notealph@go\else\expandafter\@gobble\fi{#1}}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotexNoteALPHA}[1]{\ifnum#1&gt;0 \expandafter\xmltotex@noteAlph@go\else\expandafter\@gobble\fi{#1}}&#xa;</xsl:text>
+        <xsl:text>\providecommand*{\xmltotexNoteChicago}[1]{\ifnum#1&gt;0 \expandafter\xmltotex@notechicago@go\else\expandafter\@gobble\fi{#1}}&#xa;</xsl:text>
+        <xsl:text>\makeatother&#xa;</xsl:text>
+      </xsl:if>
+      <xsl:if test="exists($fn-fmt)">
+        <xsl:value-of select="concat('\renewcommand*{\thefootnote}{', $fn-fmt, '}&#xa;')"/>
+      </xsl:if>
+      <xsl:if test="exists($en-fmt)">
+        <xsl:value-of select="concat('\renewcommand*{\theendnote}{', $en-fmt, '}&#xa;')"/>
+      </xsl:if>
+      <xsl:if test="matches(string($footnote-num-start), '^[1-9][0-9]*$') and xs:integer($footnote-num-start) gt 1">
+        <xsl:value-of select="concat('\AtBeginDocument{\setcounter{footnote}{', xs:integer($footnote-num-start) - 1, '}}&#xa;')"/>
+      </xsl:if>
+      <xsl:if test="matches(string($endnote-num-start), '^[1-9][0-9]*$') and xs:integer($endnote-num-start) gt 1">
+        <xsl:value-of select="concat('\AtBeginDocument{\setcounter{endnote}{', xs:integer($endnote-num-start) - 1, '}}&#xa;')"/>
+      </xsl:if>
+    </xsl:if>
+  </xsl:template>
   <xsl:variable name="doc-hyph">
     <xsl:for-each select="$langs">
       <xsl:variable name="lang-code" select="." as="xs:string"/>
@@ -600,14 +656,26 @@
   </front>
   
   <back>
-    <xsl:if test="    $notes-type eq 'endnotes' 
-                  and (not($notes-per-chapter eq 'yes') or $endnotes-with-chapter eq 'yes')
-                  and not(//*[self::dbk:para|self::dbk:title]
-                             [matches(@role, $endnotes-heading-style)])
-                  and not(//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])">
-      <xsl:call-template name="create-printnotes">
-        <xsl:with-param name="context" as="element(*)" select="/*"/>
-      </xsl:call-template>
+    <xsl:if test="(    not($per-note-kind eq 'yes')
+                   and $notes-type eq 'endnotes' 
+                   and (not($notes-per-chapter eq 'yes') or $endnotes-with-chapter eq 'yes')
+                  )
+                  or ( $per-note-kind eq 'yes'
+                       and ( (not($endnote-placement eq 'sectEnd')
+                              and exists(//dbk:footnote[@role eq 'endnote']))
+                             or ($endnote-placement eq 'sectEnd'
+                                 and exists(//dbk:footnote[@role eq 'endnote']
+                                                          [not(ancestor::*[xml2tex:is-sectend-endnote-division(.)])]
+                                                          [not(following::*[xml2tex:is-sectend-endnote-division(.)]
+                                                                          [.//dbk:footnote[@role eq 'endnote']])]))
+                           ) )">
+      <xsl:if test="not(//*[self::dbk:para|self::dbk:title]
+                           [matches(@role, $endnotes-heading-style)])
+                    and not(//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])">
+        <xsl:call-template name="create-printnotes">
+          <xsl:with-param name="context" as="element(*)" select="/*"/>
+        </xsl:call-template>
+      </xsl:if>
     </xsl:if>
   </back>
   
@@ -618,18 +686,31 @@
     <xsl:param name="endnotes-with-chapter" as="xs:string?"/>
     <!-- overwrite this for your project's needs. those are valid for Campus -->
     <!-- standard: coll: resetnotesperchapter mono ohne -->
-    <xsl:variable name="fn-reset" as="xs:string?">
-      <xsl:sequence select="if ($notes-per-chapter = 'no') 
-                            then ()
-                            else ',resetnotesperchapter'"/>
-    </xsl:variable>
-    <xsl:variable name="fn-or-en" as="xs:string?">
-      <xsl:sequence select="if (not($notes-type = ('footnotes', ''))) then ',endnotes' else ()"/>
-    </xsl:variable>
-    <xsl:variable name="en-with-ch-h" as="xs:string?">
-      <xsl:sequence select="if ($endnotes-with-chapter = 'yes' and $notes-type = 'endnotes') then ',endnoteswithchapters' else ()"/>
-    </xsl:variable>
-    <xsl:sequence select="string-join(($fn-reset, $fn-or-en, $en-with-ch-h), '')"/>
+    <xsl:choose>
+      <xsl:when test="$per-note-kind eq 'yes'">
+        <xsl:variable name="fn-reset" as="xs:string?"
+          select="if (($footnotes-per-chapter[normalize-space()], $notes-per-chapter)[1] eq 'yes')
+                  then ',resetfootnotesperchapter' else ()"/>
+        <xsl:variable name="en-reset" as="xs:string?"
+          select="if (($endnotes-per-chapter[normalize-space()], $notes-per-chapter)[1] eq 'yes')
+                  then ',resetendnotesperchapter' else ()"/>
+        <xsl:sequence select="string-join((',dualnotes', $fn-reset, $en-reset), '')"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:variable name="fn-reset" as="xs:string?">
+          <xsl:sequence select="if ($notes-per-chapter = 'no') 
+                                then ()
+                                else ',resetnotesperchapter'"/>
+        </xsl:variable>
+        <xsl:variable name="fn-or-en" as="xs:string?">
+          <xsl:sequence select="if (not($notes-type = ('footnotes', ''))) then ',endnotes' else ()"/>
+        </xsl:variable>
+        <xsl:variable name="en-with-ch-h" as="xs:string?">
+          <xsl:sequence select="if ($endnotes-with-chapter = 'yes' and $notes-type = 'endnotes') then ',endnoteswithchapters' else ()"/>
+        </xsl:variable>
+        <xsl:sequence select="string-join(($fn-reset, $fn-or-en, $en-with-ch-h), '')"/>
+      </xsl:otherwise>
+    </xsl:choose>
     <!-- noch keine option um überschriften zu steuern.-->
   </xsl:function>
 
@@ -889,11 +970,30 @@
     </xsl:if>
   </template>
 
+  <xsl:function name="xml2tex:is-sectend-endnote-division" as="xs:boolean">
+    <xsl:param name="el" as="element()"/>
+    <xsl:sequence select="
+      exists(
+        $el[self::dbk:chapter[not(@renderas='subhead')] | self::dbk:appendix | self::dbk:preface | self::dbk:section]
+           [parent::dbk:hub[parent::document-node()]]
+        | $el[self::dbk:chapter | self::dbk:appendix | self::dbk:preface | self::dbk:section]
+             [parent::*[self::dbk:part | self::dbk:chapter[@renderas='subhead'] | self::dbk:appendix]
+                       [parent::dbk:hub[parent::document-node()]]]
+      )"/>
+  </xsl:function>
+
   <template context="*[self::dbk:chapter[not(@renderas='subhead')]| self::dbk:appendix|
                     self::dbk:preface] [parent::dbk:hub[parent::document-node()]] |
                     *[self::dbk:chapter| self::dbk:appendix| dbk:preface| self::dbk:section]
                     [parent::*[self::dbk:part| self::dbk:chapter[@renderas='subhead']|
                     self::dbk:appendix] [parent::dbk:hub[parent::document-node()]]]" priority="300">
+    <xsl:next-match/>
+    <xsl:call-template name="create-printnotes">
+      <xsl:with-param name="context" as="element(*)" select="."/>
+    </xsl:call-template>
+  </template>
+
+  <template context="dbk:section[parent::dbk:hub[parent::document-node()]][$per-note-kind eq 'yes'][$endnote-placement eq 'sectEnd']" priority="300">
     <xsl:next-match/>
     <xsl:call-template name="create-printnotes">
       <xsl:with-param name="context" as="element(*)" select="."/>
@@ -910,11 +1010,80 @@
     <xsl:param name="context" as="element(*)"/>
     <!-- https://redmine.le-tex.de/projects/transpect-typesetter/wiki/Endnotes -->
     <xsl:choose>
+      <!-- per-note-kind chapter/section endnotes -->
+      <xsl:when test="$per-note-kind eq 'yes'
+                      and $endnote-placement eq 'sectEnd'
+                      and xml2tex:is-sectend-endnote-division($context)
+                      and $context[.//dbk:footnote[@role eq 'endnote']]
+                                  [not(.//dbk:para[matches(@role, $endnotes-heading-style)])]
+                                  [not(.//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])]
+                      and ($context//dbk:footnote[@role eq 'endnote'])[last()]/ancestor::*[xml2tex:is-sectend-endnote-division(.)][1] is $context">
+        <xsl:choose>
+          <xsl:when test="normalize-space($endnotes-heading) ne ''">
+            <rule name="heading" type="env" break-after="2" break-before="2">
+              <xsl:if test="   not($xml2tex:show-chapter-endnotes-headings-in-toc)
+                            or not($xml2tex:show-chapter-endnotes-headings-in-pdf-bookmarks)">
+                <xsl:text>[</xsl:text>
+                <xsl:sequence select="string-join(
+                                        ('notoc'[not($xml2tex:show-chapter-endnotes-headings-in-toc)],
+                                          'noBM'[not($xml2tex:show-chapter-endnotes-headings-in-pdf-bookmarks)]
+                                        ), ','
+                                      )"/>
+                <xsl:text>]</xsl:text>
+              </xsl:if>
+              <param select="if ($context[self::dbk:chapter]) then 'section' else if ($context[self::dbk:section]) then 'subsection' else tr:heading-level($context)"/>
+              <text select="concat('&#xa;\tpTitle{', $endnotes-heading, '}')"/>
+            </rule>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:text>&#xa;\par\medskip\noindent\rule{0.25\textwidth}{0.4pt}\par\medskip&#xa;</xsl:text>
+          </xsl:otherwise>
+        </xsl:choose>
+        <rule name="printnotes" type="cmd" break-before="1"/>
+      </xsl:when>
+      <!-- per-note-kind document-end endnotes (including remaining unprinted sectEnd endnotes) -->
+      <xsl:when test="$per-note-kind eq 'yes'
+                      and $context[. is /*]
+                                  [not(.//dbk:para[matches(@role, $endnotes-heading-style)])]
+                                  [not(.//dbk:title[matches(@role, $endnotes-heading-style)])]
+                                  [not(.//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])]
+                      and ( (not($endnote-placement eq 'sectEnd')
+                             and exists($context//dbk:footnote[@role eq 'endnote']))
+                            or ($endnote-placement eq 'sectEnd'
+                                and exists($context//dbk:footnote[@role eq 'endnote']
+                                                                 [not(ancestor::*[xml2tex:is-sectend-endnote-division(.)])]
+                                                                 [not(following::*[xml2tex:is-sectend-endnote-division(.)]
+                                                                                 [.//dbk:footnote[@role eq 'endnote']])]))
+                          )">
+        <xsl:choose>
+          <xsl:when test="normalize-space($endnotes-heading) ne ''">
+            <rule name="heading" type="env" break-after="2" break-before="2">
+              <xsl:if test="   not($xml2tex:show-book-endnotes-heading-in-toc)
+                            or not($xml2tex:show-book-endnotes-heading-in-pdf-bookmarks)">
+                <xsl:text>[</xsl:text>
+                <xsl:sequence select="string-join(
+                                        ('notoc'[not($xml2tex:show-book-endnotes-heading-in-toc)],
+                                          'noBM'[not($xml2tex:show-book-endnotes-heading-in-pdf-bookmarks)]
+                                        ), ','
+                                      )"/>
+                <xsl:text>]</xsl:text>
+              </xsl:if>
+              <param select="'chapter'"/>
+              <text select="concat('\tpTitle{', $endnotes-heading, '}')"/>
+            </rule>
+          </xsl:when>
+          <xsl:otherwise>
+            <xsl:text>&#xa;\par\bigskip\noindent\rule{0.25\textwidth}{0.4pt}\par\medskip&#xa;</xsl:text>
+          </xsl:otherwise>
+        </xsl:choose>
+        <rule name="printnotes" type="cmd" break-before="1"/>
+      </xsl:when>
       <!-- kapitelweise Endnoten -->
-      <xsl:when test="(   $context[self::dbk:chapter] 
-                       or $context[self::dbk:appendix|self::dbk:preface]
-                                  [not(ancestor::*[self::dbk:chapter])]
-                      )
+      <xsl:when test="not($per-note-kind eq 'yes')
+                      and (   $context[self::dbk:chapter] 
+                           or $context[self::dbk:appendix|self::dbk:preface]
+                                      [not(ancestor::*[self::dbk:chapter])]
+                          )
                       and 
                       ($context[$notes-type eq 'endnotes' and $notes-per-chapter eq 'yes' and not($endnotes-with-chapter eq 'yes')]
                                [.//dbk:footnote]
@@ -938,13 +1107,14 @@
         <rule name="printnotes" type="cmd" break-before="1"/>
       </xsl:when>
       <!-- Endnoten am Buchende -->
-      <xsl:when test="$context[. is /*]
-                              [$notes-type eq 'endnotes']
-                              [not($notes-per-chapter eq 'yes') or $endnotes-with-chapter eq 'yes']
-                              [.//dbk:footnote]
-                              [not(.//dbk:para[matches(@role, $endnotes-heading-style)])]
-                              [not(.//dbk:title[matches(@role, $endnotes-heading-style)])]
-                              [not(.//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])]">
+      <xsl:when test="not($per-note-kind eq 'yes')
+                      and $context[. is /*]
+                                  [$notes-type eq 'endnotes']
+                                  [not($notes-per-chapter eq 'yes') or $endnotes-with-chapter eq 'yes']
+                                  [.//dbk:footnote]
+                                  [not(.//dbk:para[matches(@role, $endnotes-heading-style)])]
+                                  [not(.//dbk:title[matches(@role, $endnotes-heading-style)])]
+                                  [not(.//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])]">
         <rule name="heading" type="env" break-after="2" break-before="2">
           <xsl:if test="   not($xml2tex:show-book-endnotes-heading-in-toc) 
                         or not($xml2tex:show-book-endnotes-heading-in-pdf-bookmarks)">
@@ -1578,6 +1748,19 @@
     <xsl:next-match/>
     <xsl:text>}</xsl:text>
   </template>
+
+  <template context="dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']" priority="500">
+    <xsl:text>{</xsl:text>
+    <rule name="endnote" type="cmd">
+      <param/>
+    </rule>
+    <xsl:text>}</xsl:text>
+  </template>
+
+  <!-- Strip full hub:identifier text for all numbering formats (roman, alphabetic, symbols) under per-note-kind. -->
+  <template context="dbk:footnote[$per-note-kind eq 'yes']/dbk:para[1]/dbk:phrase[@role eq 'hub:identifier'][1]
+                                 [not(descendant-or-self::dbk:anchor
+                                      or descendant-or-self::processing-instruction())]" priority="500"/>
   
   <template context="dbk:footnote/*[not(self::dbk:anchor)][1]" priority="1000">
     <xsl:variable name="note" select="parent::dbk:footnote"/>
@@ -1604,6 +1787,14 @@
       <xsl:if test=".//dbk:phrase[@role eq 'hub:identifier'][1]/@xreflabel">
         <option select=".//dbk:phrase[@role eq 'hub:identifier'][1]/@xreflabel"/>
       </xsl:if>
+      <param/>
+    </rule>
+  </template>
+
+  <template context="dbk:title//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']
+                    |dbk:subtitle//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']
+                    |dbk:author//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']" priority="550">
+    <rule name="protect\endnote" type="cmd">
       <param/>
     </rule>
   </template>
@@ -1645,6 +1836,17 @@
     <xsl:if test="not($remove-footnote)">
       <rule name="protect\footnote" type="cmd">
         <!--  https://redmine.le-tex.de/issues/11498#note-1-->
+        <param/>
+      </rule>
+    </xsl:if>
+  </template>
+
+  <template context="dbk:figure//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote'] |
+                     *:table//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote'] |
+                     dbk:sidebar//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']" priority="550">
+    <xsl:param name="remove-footnote" as="xs:boolean?" tunnel="yes"/>
+    <xsl:if test="not($remove-footnote)">
+      <rule name="protect\endnote" type="cmd">
         <param/>
       </rule>
     </xsl:if>
@@ -3526,6 +3728,33 @@
     </xsl:choose>
   </template>
   
+  <template context="dbk:link[@linkend][$per-note-kind eq 'yes'][not(@role eq 'page')][descendant-or-self::*[matches(@role, '^(footnote|endnote)reference$', 'i')]]" priority="500">
+    <xsl:param name="dissolve-hyperlink" as="xs:boolean?" tunnel="yes"/>
+    <xsl:variable name="linkend" select="@linkend" as="attribute(linkend)"/>
+    <xsl:variable name="footnote-anchor" as="element(dbk:anchor)?"
+                  select="//dbk:anchor[@xml:id eq $linkend][parent::dbk:footnote or following-sibling::*[1][self::dbk:footnote or self::dbk:phrase[dbk:footnote]]]"/>
+    <xsl:variable name="note-reference-marker" as="element()?"
+                  select="(descendant-or-self::*[matches(@role, '^(footnote|endnote)reference$', 'i')])[1]"/>
+    <xsl:variable name="widened-automatic-note-reference" as="xs:boolean"
+                  select="exists($footnote-anchor) and exists($note-reference-marker) and
+                          normalize-space(.) eq normalize-space($note-reference-marker) and
+                          matches(normalize-space($note-reference-marker), '^(([a-z])\2*|[*†‡§]+)$', 'i') and
+                          not(matches(normalize-space($note-reference-marker), '^[ivxlcdm]+$', 'i'))"/>
+    <xsl:variable name="index" as="xs:integer?"
+                  select="index-of($anchor-ids, @linkend)"/>
+    <xsl:choose>
+      <xsl:when test="exists($index) and not($dissolve-hyperlink) and $widened-automatic-note-reference">
+        <xsl:variable name="leading-zeros" as="xs:string*"
+                      select="string-join(for $i in (string-length(xs:string($index)) to $anchor-digits) return '0', '')"/>
+        <xsl:variable name="ref" as="xs:string" select="concat('ref-', $leading-zeros, $index)"/>
+        <xsl:value-of select="concat('{\hyperlink{', $ref, '}{\textsuperscript{\ref*{note-ref-', $index, '}}}}')"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:next-match/>
+      </xsl:otherwise>
+    </xsl:choose>
+  </template>
+
   <template context="dbk:link[@linkend]">
     <xsl:param name="dissolve-hyperlink" as="xs:boolean?" tunnel="yes"/>
     <xsl:param name="toc-heading-language" as="attribute(xml:lang)*" tunnel="yes"/>
