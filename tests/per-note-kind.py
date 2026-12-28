@@ -232,12 +232,13 @@ def main():
     with saxonche.PySaxonProcessor(license=False) as proc:
         exe = proc.new_xslt30_processor().compile_stylesheet(stylesheet_text=xsl_text)
 
-        # 1. Default mode unchanged
+        # 1. Default mode unchanged for note emission & options; alphabetic/symbol NoteRef still supported cleanly
         default_res = run_case(proc, exe, {})
         assert default_res["OPTS"] == "", default_res
         assert "\\endnote{" not in default_res["BODY"], default_res
         assert "\\printnotes" not in default_res["BACK"], default_res
-        assert "\\ref*{note-ref-1}" not in default_res["BODY"], default_res
+        assert "{42}" in default_res["BODY"], default_res
+        assert "see a" in default_res["BODY"], default_res
 
         # 2. Dual-stream docEnd, headingless default, lowerLetter footnotes + lowerRoman endnotes
         dual_doc = run_case(

@@ -1700,16 +1700,15 @@
   <!-- Group footnotes that may appear in optional arguments. -->
   <template context="dbk:footnote">
     <xsl:text>{</xsl:text>
-    <xsl:choose>
-      <xsl:when test="$per-note-kind eq 'yes' and @role eq 'endnote'">
-        <rule name="endnote" type="cmd">
-          <param/>
-        </rule>
-      </xsl:when>
-      <xsl:otherwise>
-        <xsl:next-match/>
-      </xsl:otherwise>
-    </xsl:choose>
+    <xsl:next-match/>
+    <xsl:text>}</xsl:text>
+  </template>
+
+  <template context="dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']" priority="500">
+    <xsl:text>{</xsl:text>
+    <rule name="endnote" type="cmd">
+      <param/>
+    </rule>
     <xsl:text>}</xsl:text>
   </template>
 
@@ -1739,21 +1738,20 @@
   <template context="dbk:title//dbk:footnote
                     |dbk:subtitle//dbk:footnote
                     |dbk:author//dbk:footnote">
-    <xsl:choose>
-      <xsl:when test="$per-note-kind eq 'yes' and @role eq 'endnote'">
-        <rule name="protect\endnote" type="cmd">
-          <param/>
-        </rule>
-      </xsl:when>
-      <xsl:otherwise>
-        <rule name="protect\footnote" type="cmd">
-          <xsl:if test=".//dbk:phrase[@role eq 'hub:identifier'][1]/@xreflabel">
-            <option select=".//dbk:phrase[@role eq 'hub:identifier'][1]/@xreflabel"/>
-          </xsl:if>
-          <param/>
-        </rule>
-      </xsl:otherwise>
-    </xsl:choose>
+    <rule name="protect\footnote" type="cmd">
+      <xsl:if test=".//dbk:phrase[@role eq 'hub:identifier'][1]/@xreflabel">
+        <option select=".//dbk:phrase[@role eq 'hub:identifier'][1]/@xreflabel"/>
+      </xsl:if>
+      <param/>
+    </rule>
+  </template>
+
+  <template context="dbk:title//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']
+                    |dbk:subtitle//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']
+                    |dbk:author//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']" priority="550">
+    <rule name="protect\endnote" type="cmd">
+      <param/>
+    </rule>
   </template>
   
   <xsl:variable name="col-head-right-style" select="'^[a-z]{1,3}headlineright$'" as="xs:string"/>
@@ -1791,19 +1789,21 @@
                      dbk:div[matches(@role, 'box')]">
     <xsl:param name="remove-footnote" as="xs:boolean?" tunnel="yes"/>
     <xsl:if test="not($remove-footnote)">
-      <xsl:choose>
-        <xsl:when test="$per-note-kind eq 'yes' and self::dbk:footnote[@role eq 'endnote']">
-          <rule name="protect\endnote" type="cmd">
-            <param/>
-          </rule>
-        </xsl:when>
-        <xsl:otherwise>
-          <rule name="protect\footnote" type="cmd">
-            <!--  https://redmine.le-tex.de/issues/11498#note-1-->
-            <param/>
-          </rule>
-        </xsl:otherwise>
-      </xsl:choose>
+      <rule name="protect\footnote" type="cmd">
+        <!--  https://redmine.le-tex.de/issues/11498#note-1-->
+        <param/>
+      </rule>
+    </xsl:if>
+  </template>
+
+  <template context="dbk:figure//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote'] |
+                     *:table//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote'] |
+                     dbk:sidebar//dbk:footnote[$per-note-kind eq 'yes'][@role eq 'endnote']" priority="550">
+    <xsl:param name="remove-footnote" as="xs:boolean?" tunnel="yes"/>
+    <xsl:if test="not($remove-footnote)">
+      <rule name="protect\endnote" type="cmd">
+        <param/>
+      </rule>
     </xsl:if>
   </template>
   
@@ -3697,10 +3697,7 @@
                   select="exists($footnote-anchor) and
                           (not(node()) or (exists($note-reference-marker) and
                            normalize-space(.) eq normalize-space($note-reference-marker) and
-                           matches(normalize-space($note-reference-marker),
-                                   if ($per-note-kind eq 'yes')
-                                   then '^([0-9]+|[ivxlcdm]+|([a-z])\2*|[*†‡§]+)$'
-                                   else '^([0-9]+|[ivxlcdm]+)$', 'i')))"/>
+                           matches(normalize-space($note-reference-marker), '^([0-9]+|[ivxlcdm]+|([a-z])\2*|[*†‡§]+)$', 'i')))"/>
     <xsl:variable name="index" as="xs:integer?"
                   select="index-of($anchor-ids, @linkend)"/>
     <xsl:choose>
