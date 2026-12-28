@@ -1016,7 +1016,8 @@
                       and xml2tex:is-sectend-endnote-division($context)
                       and $context[.//dbk:footnote[@role eq 'endnote']]
                                   [not(.//dbk:para[matches(@role, $endnotes-heading-style)])]
-                                  [not(.//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])]">
+                                  [not(.//processing-instruction()[name() = ($name-for-Tex-PI, 'latex')][. = '\printnotes'])]
+                      and ($context//dbk:footnote[@role eq 'endnote'])[last()]/ancestor::*[xml2tex:is-sectend-endnote-division(.)][1] is $context">
         <xsl:choose>
           <xsl:when test="normalize-space($endnotes-heading) ne ''">
             <rule name="heading" type="env" break-after="2" break-before="2">
