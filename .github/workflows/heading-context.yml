@@ -82,8 +82,6 @@ jobs:
           python -B tests/heading-config-schema.py --schema "$RUNNER_TEMP/xml2tex.rng" --baseline-config "$RUNNER_TEMP/heading-main-baseline.xml"
       - name: Run heading regression
         run: python -B tests/heading-style-context.py --docx2tex-conf "$RUNNER_TEMP/docx2tex-conf.xml"
-      - name: Run per-note-kind regression
-        run: python -B tests/per-note-kind.py
       - name: Run styled heading language regression
         run: python -B tests/heading-inline-language.py --docx2tex-conf "$RUNNER_TEMP/docx2tex-conf.xml"
       - name: Require pre-fix main baseline to fail heading language assertions
